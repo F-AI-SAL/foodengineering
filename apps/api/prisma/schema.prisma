@@ -123,6 +123,9 @@ model User {
   riderProfile RiderProfile?
   profile      CustomerProfile?
   passwordResets PasswordResetToken[]
+  sessions     Session[]
+  mfaCredential MfaCredential?
+  mfaRecoveryCodes MfaRecoveryCode[]
 }
 
 model PasswordResetToken {
@@ -442,4 +445,46 @@ model FeatureFlag {
   updatedBy      String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+model Session {
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String    @unique
+  familyId         String
+  userAgent        String?
+  ip               String?
+  mfaVerified      Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime  @default(now())
+  expiresAt        DateTime
+  familyExpiresAt  DateTime
+  revokedAt        DateTime?
+  replacedById     String?
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model MfaCredential {
+  userId       String    @id
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         String    @default("totp")
+  secretEnc    String
+  confirmedAt  DateTime?
+  lastUsedStep Int?
+  createdAt    DateTime  @default(now())
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

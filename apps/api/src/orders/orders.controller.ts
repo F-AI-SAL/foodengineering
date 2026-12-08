@@ -10,6 +10,7 @@ import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Public } from "../auth/public.decorator";
 import { PaginationQuery } from "../common/dto/pagination.dto";
 import { RequireFlag } from "../feature-flags";
+import { PublicWriteRateLimit } from "../security/rate-limit";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -24,6 +25,7 @@ export class OrdersController {
 
   @Post()
   @Public()
+  @PublicWriteRateLimit()
   @RequireFlag("orders.public_enabled")
   create(@Body() dto: CreateOrderDto) {
     return this.ordersService.create(dto);

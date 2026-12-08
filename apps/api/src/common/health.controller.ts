@@ -1,6 +1,8 @@
 import { Controller, Get, Logger, ServiceUnavailableException } from "@nestjs/common";
 import type { HealthResponse } from "@food-engineering/contracts";
 import { PrismaService } from "../prisma/prisma.service";
+import { Public } from "../auth/public.decorator";
+import { NoRateLimit } from "../security/rate-limit";
 
 export const READINESS_TIMEOUT_MS = 2_000;
 
@@ -13,6 +15,8 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 @Controller("health")
+@Public()
+@NoRateLimit()
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);
 

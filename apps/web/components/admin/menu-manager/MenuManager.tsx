@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { apiFetch, apiFetchList, apiFetchPage, API_BASE } from "@/lib/api";
-import { getAuthHeaders } from "@/lib/auth";
+import { apiFetch, apiFetchList, apiFetchPage } from "@/lib/api";
+import { ADMIN_API_BASE, csrfHeaders } from "@/lib/auth";
 import type { MenuItem, MenuItemOptionChoice, MenuItemOptionGroup } from "@/lib/types";
 import { ErrorState, LoadingState } from "@/components/design-system/States";
 import { MenuHeader } from "./MenuHeader";
@@ -152,11 +152,10 @@ export function MenuManager() {
     formData.append("file", uploadFile);
 
     try {
-      const response = await fetch(`${API_BASE}/menu/${activeItem.id}/upload`, {
+      const response = await fetch(`${ADMIN_API_BASE}/menu/${activeItem.id}/upload`, {
         method: "POST",
-        headers: {
-          ...getAuthHeaders()
-        },
+        credentials: "same-origin",
+        headers: csrfHeaders(),
         body: formData
       });
 

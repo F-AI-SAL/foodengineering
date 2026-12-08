@@ -1,10 +1,11 @@
-import { Injectable, Logger, UnauthorizedException } from "@nestjs/common";
+import { ForbiddenException, Injectable, Logger, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcryptjs";
 import { randomBytes, createHash } from "crypto";
 import { ConfigService } from "@nestjs/config";
 import { NotificationsClient } from "../common/notifications.client";
 import { PrismaService } from "../prisma/prisma.service";
+import { MfaService } from "./mfa/mfa.service";
 import type { User } from "@prisma/client";
 
 type SafeUser = Omit<User, "passwordHash">;
@@ -17,7 +18,8 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
-    private readonly notificationsClient: NotificationsClient
+    private readonly notificationsClient: NotificationsClient,
+    private readonly mfa: MfaService
   ) {}
 
   async validateUser(email: string, password: string): Promise<SafeUser> {
@@ -37,6 +39,10 @@ export class AuthService {
 
   async login(email: string, password: string) {
     const user = await this.validateUser(email, password);
+    // The legacy endpoint has no second step, so it must not be a way around MFA.
+    if ((await this.mfa.isEnrolled(user.id)) || (this.mfa.isStaff(user.role) && this.mfa.isEnforced())) {
+      throw new ForbiddenException("This account requires the multi-factor sign-in flow.");
+    }
     const payload = { sub: user.id, role: user.role, email: user.email };
     return {
       accessToken: await this.jwtService.signAsync(payload),
@@ -65,7 +71,8 @@ export class AuthService {
     const response: { message: string; resetToken?: string } = {
       message: "If the account exists, a reset link was sent."
     };
-    if (process.env.NODE_ENV !== "production") {
+    // Local development only, and only when explicitly enabled: never rely on NODE_ENV to keep tokens out of responses.
+    if (process.env.NODE_ENV !== "production" && this.config.get<string>("EXPOSE_RESET_TOKEN") === "true") {
       response.resetToken = rawToken;
     }
 
@@ -110,6 +117,11 @@ export class AuthService {
       this.prisma.passwordResetToken.update({
         where: { id: record.id },
         data: { usedAt: new Date() }
+      }),
+      // A password reset must end every existing session.
+      this.prisma.session.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: new Date() }
       })
     ]);
 

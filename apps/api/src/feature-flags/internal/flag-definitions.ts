@@ -16,6 +16,10 @@ export const FLAG_DEFINITIONS = {
   "reservations.public_enabled": {
     defaultEnabled: true,
     description: "Kill switch: allow reservation creation via POST /reservations."
+  },
+  "auth.legacy_token_login": {
+    defaultEnabled: true,
+    description: "Allow the legacy POST /auth/login that returns a bearer token in the response body. Disable once all clients use /v1/auth/login."
   }
 } as const satisfies Record<string, FlagDefinition>;
 
