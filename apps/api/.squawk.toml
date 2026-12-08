@@ -1,0 +1,9 @@
+# Migration safety lint (CI lints only migration files added in the PR).
+pg_version = "16.0"
+# Prisma emits these shapes by design; they are not safety issues for this codebase.
+excluded_rules = [
+  "prefer-robust-stmts",
+  "prefer-timestamptz",
+  "prefer-bigint-over-int",
+  "prefer-identity"
+]

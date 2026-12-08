@@ -1,0 +1,109 @@
+name: Deploy
+
+# Runs only after CI succeeded on main (or manually). Deployment order per environment:
+#   1. apply database migrations (expand-only, N-1 compatible)  2. trigger the Render deploy
+#   3. wait until /health/ready reports this commit            4. smoke test; roll back on failure
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit SHA to deploy (defaults to the selected ref)
+        required: false
+      environment:
+        description: Stop after this environment
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+env:
+  SHA: ${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
+
+jobs:
+  staging:
+    name: Deploy staging
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - name: Install Prisma CLI
+        working-directory: apps/api
+        run: npm ci --ignore-scripts && npx prisma generate
+      - name: Apply database migrations
+        working-directory: apps/api
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx prisma migrate deploy
+      - name: Trigger deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${SHA}"
+      - name: Wait for deploy and smoke test
+        id: smoke
+        run: scripts/ci/smoke.sh "${{ vars.API_BASE_URL }}" "$SHA"
+      - name: Roll back on failed smoke test
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: scripts/ci/render-rollback.sh "$SHA"
+
+  production:
+    name: Deploy production
+    needs: staging
+    if: github.event_name != 'workflow_dispatch' || inputs.environment == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Configure required reviewers on this environment in GitHub: that is the manual approval gate.
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - name: Install Prisma CLI
+        working-directory: apps/api
+        run: npm ci --ignore-scripts && npx prisma generate
+      - name: Apply database migrations
+        working-directory: apps/api
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx prisma migrate deploy
+      - name: Trigger deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${SHA}"
+      - name: Wait for deploy and smoke test
+        id: smoke
+        run: scripts/ci/smoke.sh "${{ vars.API_BASE_URL }}" "$SHA"
+      - name: Roll back on failed smoke test
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: scripts/ci/render-rollback.sh "$SHA"

@@ -7,9 +7,6 @@ describe("Health (e2e)", () => {
   let app: INestApplication | undefined;
 
   beforeAll(async () => {
-    if (process.env.SKIP_E2E === "true") {
-      return;
-    }
     process.env.STORAGE_PROVIDER = "disabled";
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule]
@@ -26,9 +23,6 @@ describe("Health (e2e)", () => {
   });
 
   it("GET /health", async () => {
-    if (process.env.SKIP_E2E === "true") {
-      return;
-    }
     await request(app!.getHttpServer()).get("/health").expect(200);
   });
 });

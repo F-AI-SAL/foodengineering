@@ -15,3 +15,4 @@ apps/realtime/dist/
 apps/api/uploads/
 apps/api/prisma-dev*.log
 prisma-dev*.log
+apps/api/coverage/
