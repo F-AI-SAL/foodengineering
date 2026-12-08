@@ -29,7 +29,7 @@ jobs:
   staging:
     name: Deploy staging
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: staging
     concurrency:
@@ -70,7 +70,7 @@ jobs:
     name: Deploy production
     needs: staging
     if: github.event_name != 'workflow_dispatch' || inputs.environment == 'production'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     # Configure required reviewers on this environment in GitHub: that is the manual approval gate.
     environment: production
