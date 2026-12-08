@@ -145,7 +145,7 @@ export class UploadsService {
         },
         (error, uploadResult) => {
           if (error || !uploadResult) {
-            reject(error ?? new Error("Cloudinary upload failed."));
+            reject(new Error(error?.message ?? "Cloudinary upload failed."));
             return;
           }
           resolve(uploadResult as { secure_url: string });
@@ -196,7 +196,7 @@ export class UploadsService {
     try {
       await fs.writeFile(filePath, buffer);
       await execFileAsync(this.virusScanCmd, ["--no-summary", filePath]);
-    } catch (error) {
+    } catch (_error) {
       throw new InternalServerErrorException("Virus scan failed.");
     } finally {
       await fs.unlink(filePath).catch(() => undefined);

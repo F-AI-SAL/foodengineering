@@ -9,6 +9,7 @@ import { UserRole } from "../common/enums/user-role.enum";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Public } from "../auth/public.decorator";
 import { PaginationQuery } from "../common/dto/pagination.dto";
+import { RequireFlag } from "../feature-flags";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -23,6 +24,7 @@ export class OrdersController {
 
   @Post()
   @Public()
+  @RequireFlag("orders.public_enabled")
   create(@Body() dto: CreateOrderDto) {
     return this.ordersService.create(dto);
   }

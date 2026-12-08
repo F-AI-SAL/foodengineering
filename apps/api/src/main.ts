@@ -1,9 +1,9 @@
-import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
 import { AppModule } from "./app.module";
 import * as Sentry from "@sentry/node";
 import { AppLogger } from "./common/app-logger";
+import { createValidationPipe } from "./common/validation-pipe.factory";
 import { RequestContext } from "./common/request-context";
 import { SentryExceptionFilter } from "./common/sentry-exception.filter";
 import { HttpAdapterHost } from "@nestjs/core";
@@ -64,16 +64,7 @@ async function bootstrap() {
     const httpAdapter = app.get(HttpAdapterHost);
     app.useGlobalFilters(new SentryExceptionFilter(httpAdapter));
   }
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-      transformOptions: {
-        enableImplicitConversion: true
-      }
-    })
-  );
+  app.useGlobalPipes(createValidationPipe());
 
   const port = config.get<number>("PORT") ?? 4000;
   await app.listen(port);

@@ -433,3 +433,13 @@ model RoleConfig {
   permissions Json
   updatedAt   DateTime @updatedAt
 }
+
+model FeatureFlag {
+  key            String   @id
+  enabled        Boolean  @default(false)
+  rolloutPercent Int      @default(100)
+  description    String?
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
