@@ -15,6 +15,7 @@
     "test:e2e": "jest --config jest.e2e.config.ts --passWithNoTests",
     "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "comms:import-legacy": "ts-node scripts/import-legacy-notifications.ts",
     "test:unit:cov": "jest --config jest.unit.config.ts --coverage --passWithNoTests",
     "test:integration": "jest --config jest.integration.config.ts",
     "db:migrate:deploy": "prisma migrate deploy",

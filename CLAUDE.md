@@ -13,7 +13,7 @@ apps/
   api/              NestJS 10 backend (port 4000) — all business logic, Prisma ORM
   web/              Next.js 16 App Router frontend (port 3000) — customer + admin UI
   gateway/          DEPRECATED (P6) NestJS reverse-proxy (port 4010); removed after 7 days of zero traffic
-  notifications/    NestJS microservice (port 4020) — email/WhatsApp delivery queue
+  notifications/    LEGACY (P7) — only used while COMMS_MODE=remote; see docs/runbooks/retire-legacy-services.md
   realtime/         DEPRECATED (P6) — realtime now lives in apps/api/src/realtime (WebSocket at /ws on the API)
 packages/
   contracts/        Shared TypeScript types (HealthResponse, PagedResponse, etc.)
