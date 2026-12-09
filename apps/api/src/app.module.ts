@@ -30,6 +30,7 @@ import { SecurityModule } from "./security/security.module";
 import { JobsModule } from "./jobs";
 import { OutboxModule } from "./outbox";
 import { CommsModule } from "./comms";
+import { PaymentsModule } from "./payments";
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { CommsModule } from "./comms";
     CommsModule,
     OrdersModule,
     CheckoutModule,
+    PaymentsModule,
     ReservationsModule,
     MenuModule,
     RidersModule,

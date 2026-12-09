@@ -25,3 +25,7 @@ process.env.JOBS_ENABLED = "false";
 process.env.EMAIL_PROVIDER = "memory";
 process.env.WHATSAPP_PROVIDER = "memory";
 process.env.COMMS_MODE = "inprocess";
+
+// Payments: the in-memory provider, with the same signature scheme as the real adapter.
+process.env.PAYMENT_PROVIDER = "fake";
+process.env.PAYMENTS_MODE = "optional";

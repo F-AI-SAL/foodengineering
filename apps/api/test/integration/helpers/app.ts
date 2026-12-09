@@ -13,7 +13,7 @@ export interface TestApp {
 /** Boots the real AppModule with the same global pipes as production. */
 export async function createTestApp(): Promise<TestApp> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication({ rawBody: true });
   configureApp(app, app.get(ConfigService));
   await app.init();
   return { app, prisma: app.get(PrismaService) };

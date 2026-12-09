@@ -25,6 +25,15 @@ export const POLICY = {
   /** Placing an order for yourself (customers) or on a customer's behalf (staff); never anonymous. */
   "order:create": { roles: [UserRole.CUSTOMER, ...STAFF] },
   /** Staff see every order; a customer sees only their own. */
+  /** Starting a payment for an order: its customer or staff (the service answers 404 for other customers' orders). */
+  "payment:create": { roles: [UserRole.CUSTOMER, ...STAFF] },
+  "payment:read": { roles: [UserRole.CUSTOMER, ...STAFF] },
+  /** Moving money back. */
+  "payment:refund": { roles: [UserRole.OWNER, UserRole.ADMIN] },
+  /** Reconciliation results. */
+  "payment:reconcile": { roles: [UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER] },
+  /** Running reconciliation, resolving issues. */
+  "payment:manage": { roles: [UserRole.OWNER, UserRole.ADMIN] },
   /** Queue depth and dead jobs: staff who run the restaurant. */
   "ops:read": { roles: [UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER] },
   /** Re-queue dead jobs. */

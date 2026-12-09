@@ -198,6 +198,9 @@ model Order {
   redemptions     Redemption[]
   events          OrderEvent[]
 
+  paymentStatus   String          @default("unpaid")
+  payments        Payment[]
+
   @@unique([customerId, idempotencyKey])
   @@index([customerId])
   @@index([status, createdAt])
@@ -635,4 +638,121 @@ model MessageLog {
   sentAt            DateTime?
 
   @@index([createdAt])
+}
+
+enum PaymentStatus {
+  created
+  requires_action
+  succeeded
+  failed
+  canceled
+}
+
+/// One attempt to collect money for an order through a hosted provider. The amount always comes from the order.
+model Payment {
+  id                  String        @id @default(uuid())
+  orderId             String
+  order               Order         @relation(fields: [orderId], references: [id])
+  provider            String
+  providerRef         String?
+  status              PaymentStatus @default(created)
+  amountMinor         Int
+  currency            String
+  refundedMinor       Int           @default(0)
+  refundReservedMinor Int           @default(0)
+  checkoutUrl         String?
+  expiresAt           DateTime?
+  failureCode         String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  paidAt              DateTime?
+  refunds             Refund[]
+
+  @@unique([provider, providerRef])
+  @@index([orderId])
+  @@index([status, createdAt])
+}
+
+/// Webhook inbox: every verified provider event is stored once (unique provider + event id) before it is processed.
+model PaymentEvent {
+  id          BigInt    @id @default(autoincrement())
+  provider    String
+  eventId     String
+  type        String
+  providerRef String?
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  error       String?
+
+  @@unique([provider, eventId])
+  @@index([processedAt])
+}
+
+model Refund {
+  id          String   @id @default(uuid())
+  paymentId   String
+  payment     Payment  @relation(fields: [paymentId], references: [id])
+  amountMinor Int
+  status      String   @default("pending")
+  providerRef String?
+  reason      String?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([paymentId])
+}
+
+/// Append-only (a database trigger rejects UPDATE and DELETE). Charges are positive, refunds negative.
+/// entryKey (charge:<paymentId> / refund:<refundId>) makes recording idempotent.
+model LedgerEntry {
+  id          BigInt   @id @default(autoincrement())
+  entryKey    String   @unique
+  paymentId   String
+  orderId     String
+  kind        String
+  amountMinor Int
+  currency    String
+  providerRef String?
+  createdAt   DateTime @default(now())
+
+  @@index([paymentId])
+  @@index([orderId])
+}
+
+model ReconciliationRun {
+  id         String                @id @default(uuid())
+  trigger    String
+  windowFrom DateTime
+  windowTo   DateTime
+  startedAt  DateTime              @default(now())
+  finishedAt DateTime?
+  checked    Int                   @default(0)
+  healed     Int                   @default(0)
+  issueCount Int                   @default(0)
+  error      String?
+  issues     ReconciliationIssue[]
+
+  @@index([startedAt])
+}
+
+model ReconciliationIssue {
+  id            String             @id @default(uuid())
+  /// The run that last saw it; null for issues raised by webhook processing.
+  runId         String?
+  run           ReconciliationRun? @relation(fields: [runId], references: [id])
+  fingerprint   String             @unique
+  kind          String
+  paymentId     String?
+  providerRef   String?
+  expectedMinor Int?
+  actualMinor   Int?
+  detail        String
+  status        String             @default("open")
+  firstSeenAt   DateTime           @default(now())
+  lastSeenAt    DateTime           @default(now())
+  resolvedAt    DateTime?
+
+  @@index([status])
 }

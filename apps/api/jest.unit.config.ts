@@ -28,6 +28,9 @@ const config: Config = {
     "./src/jobs/backoff.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/jobs/process-role.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/comms/templates.ts": { statements: 90, branches: 85, functions: 95, lines: 90 },
+    "./src/payments/ledger.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/payments/providers/stripe-signature.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/payments/providers/stripe.provider.ts": { statements: 90, branches: 75, functions: 90, lines: 90 },
     "./src/auth/mfa/mfa-crypto.ts": { statements: 90, branches: 80, functions: 90, lines: 90 }
   },
   testEnvironment: "node"

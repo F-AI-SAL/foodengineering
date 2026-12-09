@@ -25,7 +25,7 @@ async function bootstrap() {
   if (parseProcessRole(process.env.PROCESS_ROLE) === "worker") {
     return bootstrapWorker();
   }
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, rawBody: true });
   const config = app.get(ConfigService);
   app.useLogger(new AppLogger());
 
