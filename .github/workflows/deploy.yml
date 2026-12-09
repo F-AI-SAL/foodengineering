@@ -3,6 +3,9 @@ name: Deploy
 # Runs only after CI succeeded on main (or manually). Deployment order per environment:
 #   1. apply database migrations (expand-only, N-1 compatible)  2. trigger the Render deploy
 #   3. wait until /health/ready reports this commit            4. smoke test; roll back on failure
+#
+# Automatic runs (after CI on main) are skipped until the repository variable DEPLOY_ENABLED is "true", which
+# you set once the staging/production environments, secrets and variables exist. A manual run always executes.
 on:
   workflow_run:
     workflows: [CI]
@@ -28,7 +31,7 @@ env:
 jobs:
   staging:
     name: Deploy staging
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (vars.DEPLOY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: staging
@@ -69,7 +72,7 @@ jobs:
   production:
     name: Deploy production
     needs: staging
-    if: github.event_name != 'workflow_dispatch' || inputs.environment == 'production'
+    if: (github.event_name != 'workflow_dispatch' && vars.DEPLOY_ENABLED == 'true') || inputs.environment == 'production'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     # Configure required reviewers on this environment in GitHub: that is the manual approval gate.
