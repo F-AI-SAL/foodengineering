@@ -29,6 +29,7 @@ export interface OrderActor {
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
   private readonly stateMode: OrderStateMode;
+  private readonly paymentsMode: string;
   private readonly pricingAuthority: PricingAuthority;
 
   constructor(
@@ -39,6 +40,7 @@ export class OrdersService {
     config: ConfigService
   ) {
     this.stateMode = parseOrderStateMode(config.get<string>("ORDER_STATE_MODE"));
+    this.paymentsMode = (config.get<string>("PAYMENTS_MODE") ?? "off").trim().toLowerCase();
     this.pricingAuthority = parsePricingAuthority(config.get<string>("PRICING_AUTHORITY"));
   }
 
@@ -331,6 +333,9 @@ export class OrdersService {
       throw new NotFoundException("Order not found");
     }
     const from = order.status as OrderStatus;
+    if (this.paymentsMode === "required" && dto.status === OrderStatus.CONFIRMED && order.paymentStatus === "unpaid") {
+      throw new ConflictException({ statusCode: 409, message: "The order must be paid before it can be confirmed.", error: "Conflict", code: "payment_required" });
+    }
     const verdict = checkTransition(from, dto.status, order);
     if (!verdict.ok) {
       if (this.stateMode === "enforce") {

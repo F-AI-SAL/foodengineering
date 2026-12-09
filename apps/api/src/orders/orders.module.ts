@@ -7,6 +7,7 @@ import { OrdersV1Controller } from "./orders-v1.controller";
 @Module({
   imports: [PricingModule],
   controllers: [OrdersController, OrdersV1Controller],
-  providers: [OrdersService]
+  providers: [OrdersService],
+  exports: [OrdersService]
 })
 export class OrdersModule {}

@@ -27,6 +27,7 @@ describe("feature flags and kill switches (integration)", () => {
         "orders.public_enabled",
         "reservations.public_enabled",
         "comms.sending_enabled",
+        "payments.checkout_enabled",
         "auth.legacy_token_login"
       ]);
       expect(list.body[0]).toMatchObject({ enabled: true, source: "default" });

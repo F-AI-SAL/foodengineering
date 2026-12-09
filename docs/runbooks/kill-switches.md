@@ -7,6 +7,7 @@ within `FEATURE_FLAGS_TTL_MS` (default 15 s). Every change is written to `AuditL
 |---|---|---|
 | `orders.public_enabled` | `POST /orders` (customer and staff) | `503` `{"code":"FEATURE_DISABLED"}` + `Retry-After: 60` |
 | `reservations.public_enabled` | `POST /reservations` | same |
+| `payments.checkout_enabled` | Starting new online payments | `503` `{"code":"FEATURE_DISABLED"}`; webhooks and refunds keep working |
 | `comms.sending_enabled` | Sending email and WhatsApp (in-process comms) | Message jobs wait, nothing is lost; they send when it is turned back on |
 
 ## Turn a switch off / on (owner or admin token)

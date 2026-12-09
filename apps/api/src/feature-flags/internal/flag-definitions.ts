@@ -21,6 +21,10 @@ export const FLAG_DEFINITIONS = {
     defaultEnabled: true,
     description: "Kill switch: send email and WhatsApp. While off, message jobs wait (nothing is lost) and are sent once it is turned back on."
   },
+  "payments.checkout_enabled": {
+    defaultEnabled: true,
+    description: "Kill switch: start new online payments. Webhooks and refunds keep working while it is off."
+  },
   "auth.legacy_token_login": {
     defaultEnabled: true,
     description: "Allow the legacy POST /auth/login that returns a bearer token in the response body. Disable once all clients use /v1/auth/login."
