@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { CheckoutModule } from "./checkout/checkout.module";
 import { MoneyModule } from "./money/money.module";
 import { IdempotencyModule } from "./idempotency";
 import { ScheduleModule } from "@nestjs/schedule";
@@ -41,6 +42,7 @@ import { SecurityModule } from "./security/security.module";
     MoneyModule,
     IdempotencyModule,
     OrdersModule,
+    CheckoutModule,
     ReservationsModule,
     MenuModule,
     RidersModule,
