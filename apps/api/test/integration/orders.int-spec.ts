@@ -28,6 +28,8 @@ describe("orders: money, idempotency and the status state machine (integration)"
     beforeAll(async () => {
       process.env.ORDER_STATE_MODE = "enforce";
       ctx = await createTestApp();
+      // One real listening socket: supertest otherwise opens a fresh ephemeral server per call, which resets under 20 parallel requests.
+      await ctx.app.listen(0);
     });
     beforeEach(() => truncateAll(ctx.prisma));
     afterAll(async () => {
