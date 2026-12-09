@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { MoneyService } from "../money/money.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { CreateMenuItemDto, UpdateMenuItemDto } from "./dto/menu-item.dto";
 import { MenuGateway } from "./menu.gateway";
@@ -10,7 +11,8 @@ import { buildPaginatedResult, normalizePagination } from "../common/pagination"
 export class MenuService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly menuGateway: MenuGateway
+    private readonly menuGateway: MenuGateway,
+    private readonly money: MoneyService
   ) {}
 
   async findAll(query: PaginationQuery) {
@@ -28,6 +30,7 @@ export class MenuService {
         name: dto.name,
         description: dto.description,
         price: dto.price,
+        ...this.money.menuItem(dto.price),
         category: dto.category,
         image: dto.image,
         available: dto.available,
@@ -46,6 +49,7 @@ export class MenuService {
       where: { id },
       data: {
         ...dto,
+        ...this.money.menuItem(dto.price),
         optionsJson: dto.optionsJson ? (dto.optionsJson as Prisma.InputJsonValue) : undefined
       }
     });

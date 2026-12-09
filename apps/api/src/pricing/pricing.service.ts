@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { MoneyService } from "../money/money.service";
 import { PrismaService } from "../prisma/prisma.service";
 import type { Coupon } from "@prisma/client";
 import { evaluateRuleGroup, type RuleSet } from "./rules.engine";
@@ -23,7 +24,10 @@ export interface AppliedDiscount {
 
 @Injectable()
 export class PricingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly money: MoneyService
+  ) {}
 
   async priceOrder(input: {
     orderId?: string;
@@ -227,7 +231,8 @@ export class PricingService {
           promotionId: entry.sourceType === "promotion" ? entry.sourceId : null,
           orderId: input.orderId,
           userId: input.customerId,
-          discountAmount: entry.amount
+          discountAmount: entry.amount,
+          ...this.money.redemption(entry.amount)
         }));
 
       if (redemptionRows.length > 0) {

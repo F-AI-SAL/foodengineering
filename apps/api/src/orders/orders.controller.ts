@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Headers, Patch, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { OrdersService } from "./orders.service";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderStatusDto } from "./dto/update-order-status.dto";
@@ -11,6 +11,8 @@ import { Public } from "../auth/public.decorator";
 import { PaginationQuery } from "../common/dto/pagination.dto";
 import { RequireFlag } from "../feature-flags";
 import { PublicWriteRateLimit } from "../security/rate-limit";
+import { Idempotent } from "../idempotency";
+import type { Request } from "express";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -27,14 +29,21 @@ export class OrdersController {
   @Public()
   @PublicWriteRateLimit()
   @RequireFlag("orders.public_enabled")
-  create(@Body() dto: CreateOrderDto) {
-    return this.ordersService.create(dto);
+  @Idempotent()
+  create(@Body() dto: CreateOrderDto, @Headers("idempotency-key") idempotencyKey?: string) {
+    return this.ordersService.create(dto, idempotencyKey);
   }
 
   @Patch(":id/status")
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.OWNER)
-  updateStatus(@Param("id") id: string, @Body() dto: UpdateOrderStatusDto) {
-    return this.ordersService.updateStatus(id, dto);
+  updateStatus(@Param("id") id: string, @Body() dto: UpdateOrderStatusDto, @Req() req: Request & { user?: { sub?: string } }) {
+    return this.ordersService.updateStatus(id, dto, { type: "user", id: req.user?.sub });
+  }
+
+  @Get(":id/events")
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.OWNER)
+  events(@Param("id") id: string) {
+    return this.ordersService.events(id);
   }
 
   @Patch(":id/assign")

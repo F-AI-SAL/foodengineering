@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { MoneyService } from "../money/money.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { CreateCouponDto, UpdateCouponDto } from "./dto/coupon.dto";
 import { PaginationQuery } from "../common/dto/pagination.dto";
@@ -6,7 +7,10 @@ import { buildPaginatedResult, normalizePagination } from "../common/pagination"
 
 @Injectable()
 export class CouponsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly money: MoneyService
+  ) {}
 
   async findAll(query: PaginationQuery) {
     const { page, pageSize, skip, take } = normalizePagination(query);
@@ -31,6 +35,7 @@ export class CouponsService {
         value: dto.value,
         minPurchase: dto.minPurchase,
         maxDiscount: dto.maxDiscount,
+        ...this.money.coupon({ type: dto.type, value: dto.value, minPurchase: dto.minPurchase, maxDiscount: dto.maxDiscount }),
         perUserLimit: dto.perUserLimit,
         totalLimit: dto.totalLimit,
         startAt: dto.startAt ? new Date(dto.startAt) : null,
@@ -43,7 +48,8 @@ export class CouponsService {
   }
 
   async update(id: string, dto: UpdateCouponDto) {
-    await this.ensureExists(id);
+    const existing = await this.ensureExists(id);
+    const valueChanged = dto.value !== undefined || dto.type !== undefined;
     return this.prisma.coupon.update({
       where: { id },
       data: {
@@ -52,6 +58,12 @@ export class CouponsService {
         value: dto.value,
         minPurchase: dto.minPurchase,
         maxDiscount: dto.maxDiscount,
+        ...this.money.coupon({
+          type: dto.type ?? existing.type,
+          value: valueChanged ? (dto.value ?? existing.value) : undefined,
+          minPurchase: dto.minPurchase,
+          maxDiscount: dto.maxDiscount
+        }),
         perUserLimit: dto.perUserLimit,
         totalLimit: dto.totalLimit,
         startAt: dto.startAt ? new Date(dto.startAt) : undefined,
@@ -84,6 +96,7 @@ export class CouponsService {
     if (!record) {
       throw new NotFoundException("Coupon not found");
     }
+    return record;
   }
 
   private generateCode() {
