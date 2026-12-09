@@ -21,6 +21,8 @@ const config: Config = {
     "./src/security/origin-lock.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/security/csrf.guard.ts": { statements: 90, branches: 80, functions: 70, lines: 90 },
     "./src/auth/mfa/totp.ts": { statements: 90, branches: 80, functions: 90, lines: 90 },
+    "./src/pricing/pricing.core.ts": { statements: 95, branches: 85, functions: 95, lines: 95 },
+    "./src/pricing/pricing-authority.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/money/money.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/orders/state/order-state.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/auth/mfa/mfa-crypto.ts": { statements: 90, branches: 80, functions: 90, lines: 90 }

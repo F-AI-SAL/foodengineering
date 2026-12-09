@@ -22,6 +22,8 @@ const STAFF = [UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPPOR
 export const POLICY = {
   /** Any authenticated user acting on their own session (me, logout, MFA management, ws token). */
   "auth:session": { roles: ALL_ROLES },
+  /** Placing an order for yourself (customers) or on a customer's behalf (staff); never anonymous. */
+  "order:create": { roles: [UserRole.CUSTOMER, ...STAFF] },
   /** Staff see every order; a customer sees only their own. */
   "order:read": {
     roles: STAFF,

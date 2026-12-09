@@ -187,6 +187,8 @@ model Order {
   totalMinor         Int?
   currency        String          @default("USD")
   idempotencyKey  String?
+  quoteId         String?         @unique
+  pricingVersion  Int?
   createdAt       DateTime        @default(now())
   deliveryAddress String
   assignedRiderId String?
@@ -319,6 +321,7 @@ model Coupon {
   valueBps         Int?
   minPurchaseMinor Int?
   maxDiscountMinor Int?
+  redeemedCount    Int        @default(0)
   perUserLimit Int?
   totalLimit   Int?
   startAt      DateTime?
@@ -339,12 +342,14 @@ model Redemption {
   userId       String?
   discountAmount Decimal @default(0)
   discountAmountMinor Int?
+  quoteId      String?
   createdAt    DateTime @default(now())
   coupon       Coupon?    @relation(fields: [couponId], references: [id])
   promotion    Promotion? @relation(fields: [promotionId], references: [id])
   order        Order?     @relation(fields: [orderId], references: [id])
 
   @@index([couponId])
+  @@index([quoteId])
   @@index([promotionId])
   @@index([orderId])
   @@index([userId])
@@ -534,4 +539,35 @@ model IdempotencyKey {
 
   @@id([scope, key])
   @@index([expiresAt])
+}
+
+model Quote {
+  id             String    @id @default(uuid())
+  customerId     String?
+  guestKey       String?
+  locationId     String?
+  inputHash      String
+  inputJson      Json
+  resultJson     Json
+  pricingVersion Int
+  currency       String
+  subtotalMinor  Int
+  deliveryMinor  Int
+  discountMinor  Int
+  totalMinor     Int
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  orderId        String?   @unique
+  createdAt      DateTime  @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([expiresAt])
+}
+
+model CouponUsage {
+  couponId String
+  userId   String
+  count    Int    @default(0)
+
+  @@id([couponId, userId])
 }

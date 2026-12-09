@@ -1,0 +1,873 @@
+{
+  "no offers": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "no offers, zero subtotal": {
+    "subtotal": 0,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 5,
+    "applied": []
+  },
+  "percent 10 promo, subtotal 0": {
+    "subtotal": 0,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 5,
+    "applied": []
+  },
+  "percent 10 promo, subtotal 5": {
+    "subtotal": 5,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 10,
+    "applied": []
+  },
+  "percent 10 promo, subtotal 19.99": {
+    "subtotal": 19.99,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 24.99,
+    "applied": []
+  },
+  "percent 10 promo, subtotal 20": {
+    "subtotal": 20,
+    "deliveryFee": 5,
+    "discountTotal": 2,
+    "total": 23,
+    "applied": [
+      {
+        "sourceId": "p-pct10",
+        "sourceType": "promotion",
+        "amount": 2,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "percent 10 promo, subtotal 33.33": {
+    "subtotal": 33.33,
+    "deliveryFee": 5,
+    "discountTotal": 3.3329999999999997,
+    "total": 34.997,
+    "applied": [
+      {
+        "sourceId": "p-pct10",
+        "sourceType": "promotion",
+        "amount": 3.3329999999999997,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "percent 10 promo, subtotal 100": {
+    "subtotal": 100,
+    "deliveryFee": 5,
+    "discountTotal": 10,
+    "total": 95,
+    "applied": [
+      {
+        "sourceId": "p-pct10",
+        "sourceType": "promotion",
+        "amount": 10,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "percent 10 promo, subtotal 250": {
+    "subtotal": 250,
+    "deliveryFee": 5,
+    "discountTotal": 25,
+    "total": 230,
+    "applied": [
+      {
+        "sourceId": "p-pct10",
+        "sourceType": "promotion",
+        "amount": 25,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "fixed promo": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 7,
+    "total": 38,
+    "applied": [
+      {
+        "sourceId": "p-fix",
+        "sourceType": "promotion",
+        "amount": 7,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "free delivery promo": {
+    "subtotal": 40,
+    "deliveryFee": 0,
+    "discountTotal": 0,
+    "total": 40,
+    "applied": [
+      {
+        "sourceId": "p-free",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": true
+      }
+    ]
+  },
+  "percent promo with action maxDiscount": {
+    "subtotal": 200,
+    "deliveryFee": 5,
+    "discountTotal": 15,
+    "total": 190,
+    "applied": [
+      {
+        "sourceId": "p-cap",
+        "sourceType": "promotion",
+        "amount": 15,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "percent promo with row maxDiscount": {
+    "subtotal": 200,
+    "deliveryFee": 5,
+    "discountTotal": 12,
+    "total": 193,
+    "applied": [
+      {
+        "sourceId": "p-rowcap",
+        "sourceType": "promotion",
+        "amount": 12,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "fractional percent": {
+    "subtotal": 33.33,
+    "deliveryFee": 5,
+    "discountTotal": 4.16625,
+    "total": 34.16375,
+    "applied": [
+      {
+        "sourceId": "p-frac",
+        "sourceType": "promotion",
+        "amount": 4.16625,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "unknown action type contributes nothing": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": [
+      {
+        "sourceId": "p-weird",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "two stackable promos": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 7,
+    "total": 38,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "p-b",
+        "sourceType": "promotion",
+        "amount": 3,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "exclusive beats stackable": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 8,
+    "total": 37,
+    "applied": [
+      {
+        "sourceId": "p-excl",
+        "sourceType": "promotion",
+        "amount": 8,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "two exclusive: first by priority wins": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 12,
+    "total": 33,
+    "applied": [
+      {
+        "sourceId": "p-e2",
+        "sourceType": "promotion",
+        "amount": 12,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "stackable promos plus free delivery promo": {
+    "subtotal": 40,
+    "deliveryFee": 0,
+    "discountTotal": 4,
+    "total": 36,
+    "applied": [
+      {
+        "sourceId": "p-s1",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "p-s2",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": true
+      }
+    ]
+  },
+  "itemCount condition met": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-items",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "itemCount condition not met": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "channel condition met": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-chan",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "channel condition not met": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "first order promo for a new customer": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 6,
+    "total": 39,
+    "applied": [
+      {
+        "sourceId": "p-first",
+        "sourceType": "promotion",
+        "amount": 6,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "first order promo for a returning customer": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "segment contains, member": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-seg",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "segment contains, non-member": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "channel in list": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-in",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "nested OR group, one branch true": {
+    "subtotal": 10,
+    "deliveryFee": 5,
+    "discountTotal": 1,
+    "total": 14,
+    "applied": [
+      {
+        "sourceId": "p-or",
+        "sourceType": "promotion",
+        "amount": 1,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "nested OR group, no branch true": {
+    "subtotal": 10,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 15,
+    "applied": []
+  },
+  "schedule day match": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-day",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "schedule day mismatch": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "time window inside": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-time",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "time window outside": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "promo not started yet": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "promo already ended": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "paused promo ignored": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "budget cap not yet reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-bud",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "budget cap reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "default budget cap from settings, reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "default budget cap from settings, not reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-bud",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "coupon percent": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "c-pct",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "coupon fixed": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 5,
+    "total": 40,
+    "applied": [
+      {
+        "sourceId": "c-fix",
+        "sourceType": "coupon",
+        "amount": 5,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "coupon free delivery": {
+    "subtotal": 40,
+    "deliveryFee": 0,
+    "discountTotal": 0,
+    "total": 40,
+    "applied": [
+      {
+        "sourceId": "c-free",
+        "sourceType": "coupon",
+        "amount": 0,
+        "freeDelivery": true
+      }
+    ]
+  },
+  "coupon with maxDiscount": {
+    "subtotal": 200,
+    "deliveryFee": 5,
+    "discountTotal": 20,
+    "total": 185,
+    "applied": [
+      {
+        "sourceId": "c-cap",
+        "sourceType": "coupon",
+        "amount": 20,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "coupon minPurchase unmet": {
+    "subtotal": 15,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 20,
+    "applied": [
+      {
+        "sourceId": "c-min",
+        "sourceType": "coupon",
+        "amount": 0
+      }
+    ]
+  },
+  "coupon minPurchase met": {
+    "subtotal": 45,
+    "deliveryFee": 5,
+    "discountTotal": 4.5,
+    "total": 45.5,
+    "applied": [
+      {
+        "sourceId": "c-min",
+        "sourceType": "coupon",
+        "amount": 4.5,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "unknown coupon code": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "inactive coupon": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "expired coupon": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "coupon not started": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "coupon segment match": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "c-vip",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "coupon segment mismatch": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "coupon total limit reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "coupon total limit not reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "c-lim",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "coupon per-user limit reached": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 0,
+    "total": 45,
+    "applied": []
+  },
+  "coupon per-user limit, only others used it": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "c-one",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "stackable coupon plus promo": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 8,
+    "total": 37,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "c-pct",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "non-stackable coupon overrides promos, free delivery stacks": {
+    "subtotal": 40,
+    "deliveryFee": 0,
+    "discountTotal": 4,
+    "total": 36,
+    "applied": [
+      {
+        "sourceId": "p-f",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": true
+      },
+      {
+        "sourceId": "c-solo",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": true
+      }
+    ]
+  },
+  "non-stackable coupon overrides promos, free delivery does not stack": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "c-solo",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "non-stackable coupon, overrides disabled": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 8,
+    "total": 37,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "c-solo",
+        "sourceType": "coupon",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "free delivery coupon with free delivery promo": {
+    "subtotal": 40,
+    "deliveryFee": 0,
+    "discountTotal": 0,
+    "total": 40,
+    "applied": [
+      {
+        "sourceId": "p-f",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": true
+      },
+      {
+        "sourceId": "c-free",
+        "sourceType": "coupon",
+        "amount": 0,
+        "freeDelivery": true
+      }
+    ]
+  },
+  "order discount cap applied across entries": {
+    "subtotal": 100,
+    "deliveryFee": 5,
+    "discountTotal": 12,
+    "total": 93,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 10,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "p-b",
+        "sourceType": "promotion",
+        "amount": 2,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "c-pct",
+        "sourceType": "coupon",
+        "amount": 0,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "order discount cap larger than discount": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 4,
+    "total": 41,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 4,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "order discount cap zero means none": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 36,
+    "total": 9,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 36,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "cap exhausted by first entry": {
+    "subtotal": 100,
+    "deliveryFee": 5,
+    "discountTotal": 10,
+    "total": 95,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 10,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "p-b",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "fixed discount larger than subtotal": {
+    "subtotal": 10,
+    "deliveryFee": 5,
+    "discountTotal": 50,
+    "total": 0,
+    "applied": [
+      {
+        "sourceId": "p-big",
+        "sourceType": "promotion",
+        "amount": 50,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "fixed coupon larger than subtotal plus delivery": {
+    "subtotal": 10,
+    "deliveryFee": 5,
+    "discountTotal": 500,
+    "total": 0,
+    "applied": [
+      {
+        "sourceId": "c-huge",
+        "sourceType": "coupon",
+        "amount": 500,
+        "freeDelivery": false
+      }
+    ]
+  },
+  "free delivery with zero fee": {
+    "subtotal": 40,
+    "deliveryFee": 0,
+    "discountTotal": 0,
+    "total": 40,
+    "applied": [
+      {
+        "sourceId": "p-f",
+        "sourceType": "promotion",
+        "amount": 0,
+        "freeDelivery": true
+      }
+    ]
+  },
+  "two percent promos stacked to 100 percent": {
+    "subtotal": 40,
+    "deliveryFee": 5,
+    "discountTotal": 48,
+    "total": 0,
+    "applied": [
+      {
+        "sourceId": "p-a",
+        "sourceType": "promotion",
+        "amount": 24,
+        "freeDelivery": false
+      },
+      {
+        "sourceId": "p-b",
+        "sourceType": "promotion",
+        "amount": 24,
+        "freeDelivery": false
+      }
+    ]
+  }
+}
