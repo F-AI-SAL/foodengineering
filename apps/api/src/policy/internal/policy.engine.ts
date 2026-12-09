@@ -35,6 +35,8 @@ export const POLICY = {
   /** Running reconciliation, resolving issues. */
   "payment:manage": { roles: [UserRole.OWNER, UserRole.ADMIN] },
   /** Queue depth and dead jobs: staff who run the restaurant. */
+  /** Riders (their own assigned order, enforced in the service) and staff report location. */
+  "tracking:write": { roles: [UserRole.RIDER, UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPPORT] },
   "ops:read": { roles: [UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER] },
   /** Re-queue dead jobs. */
   "ops:manage": { roles: [UserRole.OWNER, UserRole.ADMIN] },

@@ -65,21 +65,14 @@ describe("auth v1: cookie sessions, refresh rotation and MFA (integration)", () 
       await http().get("/v1/auth/me").expect(401);
     });
 
-    it("issues a short-lived websocket token", async () => {
-      await makeUser();
-      const res = await login().expect(200);
-      const ws = await http().post("/v1/auth/ws-token").set("Cookie", cookieHeader(res)).set("x-csrf-token", res.body.csrfToken).expect(200);
-      expect(ws.body.expiresInSeconds).toBe(120);
-      await http().get("/v1/auth/me").set("Authorization", `Bearer ${ws.body.token}`).expect(200);
-    });
   });
 
   describe("csrf", () => {
     it("blocks cookie-authenticated writes without the csrf header", async () => {
       await makeUser();
       const res = await login().expect(200);
-      await http().post("/v1/auth/ws-token").set("Cookie", cookieHeader(res)).expect(403);
-      await http().post("/v1/auth/ws-token").set("Cookie", cookieHeader(res)).set("x-csrf-token", "nope").expect(403);
+      await http().post("/v1/auth/logout").set("Cookie", cookieHeader(res)).expect(403);
+      await http().post("/v1/auth/logout").set("Cookie", cookieHeader(res)).set("x-csrf-token", "nope").expect(403);
     });
 
     it("requires csrf for refresh and logout", async () => {

@@ -31,6 +31,8 @@ import { JobsModule } from "./jobs";
 import { OutboxModule } from "./outbox";
 import { CommsModule } from "./comms";
 import { PaymentsModule } from "./payments";
+import { RealtimeModule } from "./realtime";
+import { TrackingModule } from "./tracking/tracking.module";
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { PaymentsModule } from "./payments";
     OrdersModule,
     CheckoutModule,
     PaymentsModule,
+    RealtimeModule,
+    TrackingModule,
     ReservationsModule,
     MenuModule,
     RidersModule,

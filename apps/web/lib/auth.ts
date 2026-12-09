@@ -68,15 +68,3 @@ export async function logout(): Promise<void> {
   }).catch(() => undefined);
 }
 
-/** Short-lived token for the WebSocket handshake (cookies do not reach the realtime host). */
-export async function fetchWebSocketToken(): Promise<string | null> {
-  const response = await fetch(`${ADMIN_API_BASE}/v1/auth/ws-token`, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: csrfHeaders()
-  }).catch(() => null);
-  if (!response?.ok) {
-    return null;
-  }
-  return ((await response.json()) as { token: string }).token;
-}

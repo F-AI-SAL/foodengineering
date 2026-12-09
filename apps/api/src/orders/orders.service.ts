@@ -15,6 +15,7 @@ import { PRICING_VERSION } from "../pricing/pricing.core";
 import { PricingAuthority, parsePricingAuthority } from "../pricing/pricing-authority";
 import { PricingService } from "../pricing/pricing.service";
 import { OutboxService } from "../outbox";
+import { RealtimePublisher, channels } from "../realtime";
 import type { QuoteApplied, QuoteLine } from "../checkout/quote.service";
 
 /** A burst of orders queues for pooled connections: wait longer than Prisma's 2 s default before giving up. */
@@ -37,6 +38,7 @@ export class OrdersService {
     private readonly money: MoneyService,
     private readonly pricing: PricingService,
     private readonly outbox: OutboxService,
+    private readonly realtime: RealtimePublisher,
     config: ConfigService
   ) {
     this.stateMode = parseOrderStateMode(config.get<string>("ORDER_STATE_MODE"));
@@ -378,8 +380,15 @@ export class OrdersService {
           currency: order.currency
         }
       });
+      await this.announceStatus(tx, id, dto.status);
     });
     return this.prisma.order.findUniqueOrThrow({ where: { id } });
+  }
+
+  /** Delivered to browsers only if the surrounding transaction commits. Ids and the new status only. */
+  private async announceStatus(tx: Prisma.TransactionClient, orderId: string, status: string) {
+    await this.realtime.publish(tx, channels.order(orderId), "order.status", { orderId, status });
+    await this.realtime.publish(tx, channels.staffOrders, "order.status", { orderId, status });
   }
 
   /** Same transaction as the order: the event exists if and only if the order was committed. */
@@ -389,7 +398,7 @@ export class OrdersService {
       aggregateType: "order",
       aggregateId: order.id,
       payload: { orderId: order.id, customerId: order.customerId, toStatus: order.status, totalMinor: order.totalMinor, currency: order.currency }
-    });
+    }).then(() => this.announceStatus(tx, order.id, order.status));
   }
 
   async events(id: string) {

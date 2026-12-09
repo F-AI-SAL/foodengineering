@@ -3,7 +3,6 @@ import { randomUUID } from "crypto";
 import { createTestApp, TestApp } from "./helpers/app";
 import { bearer } from "./helpers/auth";
 import { truncateAll } from "./helpers/db";
-import { MenuGateway } from "../../src/menu/menu.gateway";
 import { MoneyBackfillService } from "../../src/money/money-backfill.service";
 
 describe("money: dual-write, backfill and verification (integration)", () => {
@@ -14,7 +13,6 @@ describe("money: dual-write, backfill and verification (integration)", () => {
   beforeAll(async () => {
     ctx = await createTestApp();
     // There is no WebSocket server under supertest; the broadcast is irrelevant to these tests.
-    jest.spyOn(ctx.app.get(MenuGateway), "broadcastMenuUpdate").mockImplementation(() => undefined);
   });
   beforeEach(() => truncateAll(ctx.prisma));
   afterAll(() => ctx.app.close());

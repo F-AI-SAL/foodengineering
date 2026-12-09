@@ -31,6 +31,8 @@ const config: Config = {
     "./src/payments/ledger.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/payments/providers/stripe-signature.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/payments/providers/stripe.provider.ts": { statements: 90, branches: 75, functions: 90, lines: 90 },
+    "./src/realtime/channels.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/realtime/protocol.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/auth/mfa/mfa-crypto.ts": { statements: 90, branches: 80, functions: 90, lines: 90 }
   },
   testEnvironment: "node"
