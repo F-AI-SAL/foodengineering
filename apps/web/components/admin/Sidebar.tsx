@@ -6,14 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { ADMIN_NAV } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/design-system/Button";
-import { clearAuthToken } from "@/lib/auth";
+import { logout } from "@/lib/auth";
 
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const handleLogout = () => {
-    clearAuthToken();
+  const handleLogout = async () => {
+    await logout();
     router.replace("/admin/login");
   };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getAuthToken } from "../auth";
+import { fetchWebSocketToken } from "../auth";
 
 export type WebSocketStatus = "idle" | "connecting" | "open" | "closed" | "error";
 
@@ -23,31 +23,39 @@ export function useWebSocket<T>(options: UseWebSocketOptions<T> = {}) {
 
   useEffect(() => {
     if (!url) {
-      throw new Error("NEXT_PUBLIC_WS_URL is required.");
       setStatus("error");
       return undefined;
     }
 
+    let cancelled = false;
+    let socket: WebSocket | null = null;
     setStatus("connecting");
-    const token = getAuthToken();
-    const wsUrl = token ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : url;
-    const socket = new WebSocket(wsUrl);
-    socketRef.current = socket;
 
-    socket.addEventListener("open", () => setStatus("open"));
-    socket.addEventListener("close", () => setStatus("closed"));
-    socket.addEventListener("error", () => setStatus("error"));
-    socket.addEventListener("message", (event) => {
-      try {
-        const parsed = JSON.parse(event.data as string) as WebSocketMessage<T>;
-        onMessage?.(parsed);
-      } catch {
-        // Ignore malformed messages from the server.
+    void (async () => {
+      // Signed-in users get a short-lived token; anonymous visitors (order tracking) connect without one.
+      const token = await fetchWebSocketToken();
+      if (cancelled) {
+        return;
       }
-    });
+      const wsUrl = token ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : url;
+      socket = new WebSocket(wsUrl);
+      socketRef.current = socket;
+      socket.addEventListener("open", () => setStatus("open"));
+      socket.addEventListener("close", () => setStatus("closed"));
+      socket.addEventListener("error", () => setStatus("error"));
+      socket.addEventListener("message", (event) => {
+        try {
+          const parsed = JSON.parse(event.data as string) as WebSocketMessage<T>;
+          onMessage?.(parsed);
+        } catch {
+          // Ignore malformed messages from the server.
+        }
+      });
+    })();
 
     return () => {
-      socket.close();
+      cancelled = true;
+      socket?.close();
     };
   }, [onMessage, url]);
 

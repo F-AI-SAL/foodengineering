@@ -9,6 +9,7 @@ import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Public } from "../auth/public.decorator";
 import { PaginationQuery } from "../common/dto/pagination.dto";
 import { RequireFlag } from "../feature-flags";
+import { PublicWriteRateLimit } from "../security/rate-limit";
 
 @Controller("reservations")
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -23,6 +24,7 @@ export class ReservationsController {
 
   @Post()
   @Public()
+  @PublicWriteRateLimit()
   @RequireFlag("reservations.public_enabled")
   create(@Body() dto: CreateReservationDto) {
     return this.reservationsService.create(dto);

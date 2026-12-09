@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "@/components/admin/Sidebar";
-import { getAuthToken } from "@/lib/auth";
+import { fetchSessionUser, type SessionUser } from "@/lib/auth";
 
 type AdminAuthGateProps = {
   children: ReactNode;
@@ -15,18 +15,26 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
   const router = useRouter();
   const isLogin = pathname === "/admin/login";
   const [mounted, setMounted] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
     setMounted(true);
     if (isLogin) {
       return;
     }
-    const nextToken = getAuthToken();
-    setToken(nextToken);
-    if (!nextToken) {
-      router.replace("/admin/login");
-    }
+    let cancelled = false;
+    void fetchSessionUser().then((current) => {
+      if (cancelled) {
+        return;
+      }
+      setUser(current);
+      if (!current) {
+        router.replace("/admin/login");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isLogin, router]);
 
   if (!mounted) {
@@ -37,7 +45,7 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
     return <div className="min-h-screen bg-surface px-lg py-2xl">{children}</div>;
   }
 
-  if (!token) {
+  if (!user) {
     return <div className="min-h-screen bg-surface px-lg py-2xl">Checking session...</div>;
   }
 

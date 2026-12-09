@@ -1,0 +1,48 @@
+import { UserRole } from "../../common/enums/user-role.enum";
+
+export interface Actor {
+  id: string;
+  role: string;
+}
+
+export interface PolicyRule {
+  /** Roles allowed unconditionally. */
+  roles: readonly UserRole[];
+  /** Other roles may still act on resources they own. Non-owners get "not_found" so ids cannot be enumerated. */
+  owner?: (actor: Actor, resource: any) => boolean;
+}
+
+const ALL_ROLES = Object.values(UserRole);
+const STAFF = [UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPPORT] as const;
+
+/**
+ * Central action matrix. Pure data + functions only (no Nest imports) so it can be shared with the
+ * realtime service later. Routes still using @Roles() are adapted by the guard until migrated.
+ */
+export const POLICY = {
+  /** Any authenticated user acting on their own session (me, logout, MFA management, ws token). */
+  "auth:session": { roles: ALL_ROLES },
+  /** Staff see every order; a customer sees only their own. */
+  "order:read": {
+    roles: STAFF,
+    owner: (actor, resource) => resource?.customerId === actor.id
+  }
+} as const satisfies Record<string, PolicyRule>;
+
+export type PolicyAction = keyof typeof POLICY;
+
+export type Decision = "allow" | "deny" | "not_found";
+
+export function evaluate(actor: Actor | undefined, action: PolicyAction, resource?: unknown): Decision {
+  if (!actor) {
+    return "deny";
+  }
+  const rule: PolicyRule = POLICY[action];
+  if (rule.roles.includes(actor.role as UserRole)) {
+    return "allow";
+  }
+  if (rule.owner) {
+    return resource !== undefined && rule.owner(actor, resource) ? "allow" : "not_found";
+  }
+  return "deny";
+}

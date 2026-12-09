@@ -14,7 +14,14 @@ const config: Config = {
   // Per-path gates for critical modules. Ratchet upward; never lower. Global coverage is reported, not gated.
   coverageThreshold: {
     global: {},
-    "./src/feature-flags/": { statements: 95, branches: 90, functions: 95, lines: 95 }
+    "./src/feature-flags/": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    // Pure decision logic (no I/O) must stay fully unit-tested; DB-backed services are covered by integration tests.
+    "./src/policy/internal/policy.engine.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/policy/internal/policy.guard.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
+    "./src/security/origin-lock.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/security/csrf.guard.ts": { statements: 90, branches: 80, functions: 70, lines: 90 },
+    "./src/auth/mfa/totp.ts": { statements: 90, branches: 80, functions: 90, lines: 90 },
+    "./src/auth/mfa/mfa-crypto.ts": { statements: 90, branches: 80, functions: 90, lines: 90 }
   },
   testEnvironment: "node"
 };

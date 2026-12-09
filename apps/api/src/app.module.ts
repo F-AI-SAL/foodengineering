@@ -23,6 +23,7 @@ import { SettingsModule } from "./settings/settings.module";
 import { AuthModule } from "./auth/auth.module";
 import { UploadsModule } from "./uploads/uploads.module";
 import { FeatureFlagsModule } from "./feature-flags";
+import { SecurityModule } from "./security/security.module";
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { FeatureFlagsModule } from "./feature-flags";
     ScheduleModule.forRoot(),
     PrismaModule,
     FeatureFlagsModule,
+    SecurityModule,
     OrdersModule,
     ReservationsModule,
     MenuModule,
