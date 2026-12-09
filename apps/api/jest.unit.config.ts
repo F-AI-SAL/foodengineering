@@ -25,6 +25,9 @@ const config: Config = {
     "./src/pricing/pricing-authority.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/money/money.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
     "./src/orders/state/order-state.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/jobs/backoff.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/jobs/process-role.ts": { statements: 95, branches: 90, functions: 95, lines: 95 },
+    "./src/comms/templates.ts": { statements: 90, branches: 85, functions: 95, lines: 90 },
     "./src/auth/mfa/mfa-crypto.ts": { statements: 90, branches: 80, functions: 90, lines: 90 }
   },
   testEnvironment: "node"

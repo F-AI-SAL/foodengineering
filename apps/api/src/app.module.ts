@@ -27,6 +27,9 @@ import { AuthModule } from "./auth/auth.module";
 import { UploadsModule } from "./uploads/uploads.module";
 import { FeatureFlagsModule } from "./feature-flags";
 import { SecurityModule } from "./security/security.module";
+import { JobsModule } from "./jobs";
+import { OutboxModule } from "./outbox";
+import { CommsModule } from "./comms";
 
 @Module({
   imports: [
@@ -41,6 +44,9 @@ import { SecurityModule } from "./security/security.module";
     SecurityModule,
     MoneyModule,
     IdempotencyModule,
+    JobsModule,
+    OutboxModule,
+    CommsModule,
     OrdersModule,
     CheckoutModule,
     ReservationsModule,

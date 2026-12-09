@@ -14,6 +14,7 @@ import { OrderStateMode, allowedFrom, checkTransition, parseOrderStateMode } fro
 import { PRICING_VERSION } from "../pricing/pricing.core";
 import { PricingAuthority, parsePricingAuthority } from "../pricing/pricing-authority";
 import { PricingService } from "../pricing/pricing.service";
+import { OutboxService } from "../outbox";
 import type { QuoteApplied, QuoteLine } from "../checkout/quote.service";
 
 /** A burst of orders queues for pooled connections: wait longer than Prisma's 2 s default before giving up. */
@@ -34,6 +35,7 @@ export class OrdersService {
     private readonly prisma: PrismaService,
     private readonly money: MoneyService,
     private readonly pricing: PricingService,
+    private readonly outbox: OutboxService,
     config: ConfigService
   ) {
     this.stateMode = parseOrderStateMode(config.get<string>("ORDER_STATE_MODE"));
@@ -125,6 +127,7 @@ export class OrdersService {
         await tx.orderEvent.create({
           data: { orderId: order.id, fromStatus: null, toStatus: order.status, actorType: "customer", actorId: dto.customerId, reason: "created" }
         });
+        await this.emitCreated(tx, order);
         return order;
       });
     } catch (error) {
@@ -235,6 +238,7 @@ export class OrdersService {
         await tx.orderEvent.create({
           data: { orderId: order.id, fromStatus: null, toStatus: order.status, actorType: "customer", actorId: user.sub, reason: "created" }
         });
+        await this.emitCreated(tx, order);
         return order;
       }, TRANSACTION_OPTIONS);
     } catch (error) {
@@ -356,8 +360,31 @@ export class OrdersService {
           reason: dto.reason ?? (verdict.ok ? null : `warn: ${verdict.reason}`)
         }
       });
+      await this.outbox.emit(tx, {
+        type: "order.status_changed",
+        aggregateType: "order",
+        aggregateId: id,
+        payload: {
+          orderId: id,
+          customerId: order.customerId,
+          fromStatus: order.status,
+          toStatus: dto.status,
+          totalMinor: order.totalMinor,
+          currency: order.currency
+        }
+      });
     });
     return this.prisma.order.findUniqueOrThrow({ where: { id } });
+  }
+
+  /** Same transaction as the order: the event exists if and only if the order was committed. */
+  private emitCreated(tx: Prisma.TransactionClient, order: { id: string; customerId: string; status: string; totalMinor: number | null; currency: string }) {
+    return this.outbox.emit(tx, {
+      type: "order.created",
+      aggregateType: "order",
+      aggregateId: order.id,
+      payload: { orderId: order.id, customerId: order.customerId, toStatus: order.status, totalMinor: order.totalMinor, currency: order.currency }
+    });
   }
 
   async events(id: string) {

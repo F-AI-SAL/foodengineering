@@ -9,7 +9,7 @@ describe("HealthController", () => {
     else process.env.RENDER_GIT_COMMIT = originalSha;
   });
 
-  const build = (queryRaw: jest.Mock) => new HealthController({ $queryRaw: queryRaw } as never);
+  const build = (queryRaw: jest.Mock) => new HealthController({ $queryRaw: queryRaw } as never, { stats: jest.fn() } as never);
 
   it("keeps the legacy /health shape", () => {
     expect(build(jest.fn()).status()).toMatchObject({ status: "ok", service: "api" });

@@ -19,3 +19,9 @@ process.env.RATE_LIMIT_LOGIN_PER_ACCOUNT = "100000";
 process.env.REFRESH_REUSE_GRACE_MS = "0";
 delete process.env.ORIGIN_SHARED_SECRET;
 delete process.env.MFA_ENFORCE_FROM;
+
+// Background loops are off in tests: they drive the relay and the worker explicitly (runOnce) for determinism.
+process.env.JOBS_ENABLED = "false";
+process.env.EMAIL_PROVIDER = "memory";
+process.env.WHATSAPP_PROVIDER = "memory";
+process.env.COMMS_MODE = "inprocess";
