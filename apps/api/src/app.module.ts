@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { MoneyModule } from "./money/money.module";
+import { IdempotencyModule } from "./idempotency";
 import { ScheduleModule } from "@nestjs/schedule";
 import configuration from "./config/configuration";
 import { PrismaModule } from "./prisma/prisma.module";
@@ -36,6 +38,8 @@ import { SecurityModule } from "./security/security.module";
     PrismaModule,
     FeatureFlagsModule,
     SecurityModule,
+    MoneyModule,
+    IdempotencyModule,
     OrdersModule,
     ReservationsModule,
     MenuModule,
