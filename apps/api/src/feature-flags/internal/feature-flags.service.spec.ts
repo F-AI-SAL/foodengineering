@@ -120,7 +120,7 @@ describe("FeatureFlagsService", () => {
     const { service, prisma } = build();
     prisma.featureFlag.findMany.mockResolvedValue([row({ enabled: false, updatedBy: "u1" })]);
     const list = await service.list();
-    expect(list.map((f) => f.key)).toEqual(["orders.public_enabled", "reservations.public_enabled", "auth.legacy_token_login"]);
+    expect(list.map((f) => f.key)).toEqual(["orders.public_enabled", "reservations.public_enabled", "comms.sending_enabled", "auth.legacy_token_login"]);
     expect(list[0]).toMatchObject({ enabled: false, source: "database", updatedBy: "u1" });
     expect(list[1]).toMatchObject({ enabled: true, source: "default", updatedBy: null });
   });

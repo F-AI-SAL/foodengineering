@@ -1,5 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import type { Prisma } from "@prisma/client";
+import { CommsService, parseCommsMode } from "../comms";
+import { PrismaService } from "../prisma/prisma.service";
 
 type QueuePayload = {
   channel: "email" | "whatsapp";
@@ -12,12 +15,29 @@ export class NotificationsClient {
   private readonly baseUrl?: string;
   private readonly serviceKey?: string;
 
-  constructor(private readonly config: ConfigService) {
+  constructor(
+    private readonly config: ConfigService,
+    private readonly comms: CommsService,
+    private readonly prisma: PrismaService
+  ) {
     this.baseUrl = this.config.get<string>("NOTIFICATIONS_URL");
     this.serviceKey = this.config.get<string>("NOTIFICATIONS_SHARED_SECRET");
   }
 
-  async enqueue(channel: "email" | "whatsapp", payload: Record<string, unknown>) {
+  /** `inprocess`: messages are jobs in this database (send them inside the caller's transaction). `remote`: legacy HTTP hand-off. */
+  get inProcess(): boolean {
+    return parseCommsMode(this.config.get<string>("COMMS_MODE") ?? process.env.COMMS_MODE) === "inprocess";
+  }
+
+  async enqueue(
+    channel: "email" | "whatsapp",
+    payload: Record<string, unknown>,
+    opts: { tx?: Prisma.TransactionClient; dedupeKey?: string } = {}
+  ) {
+    if (this.inProcess) {
+      await this.comms.enqueue(opts.tx ?? this.prisma, { channel, ...payload } as any, opts.dedupeKey);
+      return;
+    }
     if (!this.baseUrl) {
       this.logger.warn("NOTIFICATIONS_URL not set. Skipping notification enqueue.");
       return;

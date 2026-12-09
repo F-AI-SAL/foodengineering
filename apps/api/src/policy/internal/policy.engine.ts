@@ -25,6 +25,10 @@ export const POLICY = {
   /** Placing an order for yourself (customers) or on a customer's behalf (staff); never anonymous. */
   "order:create": { roles: [UserRole.CUSTOMER, ...STAFF] },
   /** Staff see every order; a customer sees only their own. */
+  /** Queue depth and dead jobs: staff who run the restaurant. */
+  "ops:read": { roles: [UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER] },
+  /** Re-queue dead jobs. */
+  "ops:manage": { roles: [UserRole.OWNER, UserRole.ADMIN] },
   "order:read": {
     roles: STAFF,
     owner: (actor, resource) => resource?.customerId === actor.id

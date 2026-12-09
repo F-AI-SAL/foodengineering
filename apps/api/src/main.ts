@@ -9,8 +9,22 @@ import { SentryExceptionFilter } from "./common/sentry-exception.filter";
 import { HttpAdapterHost } from "@nestjs/core";
 import { randomUUID } from "crypto";
 import type { NextFunction, Request, Response } from "express";
+import { SchedulerRegistry } from "@nestjs/schedule";
+import { Logger } from "@nestjs/common";
+import { parseProcessRole } from "./jobs";
+
+/** PROCESS_ROLE=worker: no HTTP server. Runs the outbox relay, job worker and scheduled jobs from the same image. */
+async function bootstrapWorker() {
+  const ctx = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
+  ctx.useLogger(new AppLogger());
+  ctx.enableShutdownHooks();
+  new Logger("Worker").log("worker process started (no HTTP listener)");
+}
 
 async function bootstrap() {
+  if (parseProcessRole(process.env.PROCESS_ROLE) === "worker") {
+    return bootstrapWorker();
+  }
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   const config = app.get(ConfigService);
   app.useLogger(new AppLogger());
@@ -65,6 +79,14 @@ async function bootstrap() {
     app.useGlobalFilters(new SentryExceptionFilter(httpAdapter));
   }
   configureApp(app, config);
+
+  app.enableShutdownHooks();
+
+  // PROCESS_ROLE=web: HTTP only. Scheduled jobs belong to the worker process, so stop them here to avoid running twice.
+  if (parseProcessRole(process.env.PROCESS_ROLE) === "web") {
+    const registry = app.get(SchedulerRegistry);
+    registry.getCronJobs().forEach((job) => job.stop());
+  }
 
   const port = config.get<number>("PORT") ?? 4000;
   await app.listen(port);

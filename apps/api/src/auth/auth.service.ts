@@ -60,13 +60,37 @@ export class AuthService {
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
-    await this.prisma.passwordResetToken.create({
-      data: {
-        userId: user.id,
-        tokenHash,
-        expiresAt
+    const appUrl = this.config.get<string>("APP_URL");
+    if (!appUrl) {
+      throw new UnauthorizedException("APP_URL is not configured.");
+    }
+    const resetUrl = `${appUrl}/admin/login?reset=${rawToken}`;
+    const message = `Use this link to reset your password: ${resetUrl}`;
+    const emailPayload = {
+      to: user.email,
+      subject: "Reset your Food Engineering password",
+      html: `<p>${message}</p>`,
+      text: message
+    };
+
+    // inprocess: the token and the messages commit together, so a reset link is never lost or sent for a token that
+    // does not exist. remote (legacy): hand off after the commit, best effort, exactly as before.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.create({ data: { userId: user.id, tokenHash, expiresAt } });
+      if (this.notificationsClient.inProcess) {
+        await this.notificationsClient.enqueue("email", emailPayload, { tx, dedupeKey: `password-reset:${tokenHash}:email` });
+        if (user.phone) {
+          await this.notificationsClient.enqueue("whatsapp", { to: user.phone, body: message }, { tx, dedupeKey: `password-reset:${tokenHash}:whatsapp` });
+        }
       }
     });
+
+    if (!this.notificationsClient.inProcess) {
+      await this.notificationsClient.enqueue("email", emailPayload);
+      if (user.phone) {
+        await this.notificationsClient.enqueue("whatsapp", { to: user.phone, body: message });
+      }
+    }
 
     const response: { message: string; resetToken?: string } = {
       message: "If the account exists, a reset link was sent."
@@ -74,24 +98,6 @@ export class AuthService {
     // Local development only, and only when explicitly enabled: never rely on NODE_ENV to keep tokens out of responses.
     if (process.env.NODE_ENV !== "production" && this.config.get<string>("EXPOSE_RESET_TOKEN") === "true") {
       response.resetToken = rawToken;
-    }
-
-    const appUrl = this.config.get<string>("APP_URL");
-    if (!appUrl) {
-      throw new UnauthorizedException("APP_URL is not configured.");
-    }
-    const resetUrl = `${appUrl}/admin/login?reset=${rawToken}`;
-    const message = `Use this link to reset your password: ${resetUrl}`;
-
-    await this.notificationsClient.enqueue("email", {
-      to: user.email,
-      subject: "Reset your Food Engineering password",
-      html: `<p>${message}</p>`,
-      text: message
-    });
-
-    if (user.phone) {
-      await this.notificationsClient.enqueue("whatsapp", { to: user.phone, body: message });
     }
 
     return response;

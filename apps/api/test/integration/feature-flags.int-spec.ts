@@ -26,6 +26,7 @@ describe("feature flags and kill switches (integration)", () => {
       expect(list.body.map((f: { key: string }) => f.key)).toEqual([
         "orders.public_enabled",
         "reservations.public_enabled",
+        "comms.sending_enabled",
         "auth.legacy_token_login"
       ]);
       expect(list.body[0]).toMatchObject({ enabled: true, source: "default" });

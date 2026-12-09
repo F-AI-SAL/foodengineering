@@ -571,3 +571,68 @@ model CouponUsage {
 
   @@id([couponId, userId])
 }
+
+enum JobStatus {
+  queued
+  running
+  succeeded
+  dead
+}
+
+/// Domain event written in the same transaction as the state change that caused it (transactional outbox).
+/// The relay turns each event into jobs; nothing else reads this table.
+model OutboxEvent {
+  id            BigInt    @id @default(autoincrement())
+  type          String
+  aggregateType String
+  aggregateId   String
+  payload       Json
+  createdAt     DateTime  @default(now())
+  nextAttemptAt DateTime  @default(now())
+  attempts      Int       @default(0)
+  lastError     String?
+  dispatchedAt  DateTime?
+
+  @@index([dispatchedAt, id])
+  @@index([aggregateType, aggregateId])
+}
+
+/// Postgres-backed job queue. Claimed with FOR UPDATE SKIP LOCKED; a crashed worker's job becomes claimable
+/// again when lockedUntil passes. dedupeKey makes enqueueing idempotent.
+model Job {
+  id          String    @id @default(uuid())
+  queue       String    @default("default")
+  type        String
+  payload     Json
+  status      JobStatus @default(queued)
+  dedupeKey   String?   @unique
+  runAt       DateTime  @default(now())
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(8)
+  lockedBy    String?
+  lockedUntil DateTime?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([status, runAt])
+  @@index([completedAt])
+}
+
+/// One row per outbound message attempt target: what was sent where, never the body (bodies can hold reset links).
+model MessageLog {
+  id                String    @id @default(uuid())
+  jobId             String    @unique
+  channel           String
+  recipient         String
+  subject           String?
+  provider          String
+  status            String
+  providerMessageId String?
+  attempts          Int       @default(0)
+  error             String?
+  createdAt         DateTime  @default(now())
+  sentAt            DateTime?
+
+  @@index([createdAt])
+}
