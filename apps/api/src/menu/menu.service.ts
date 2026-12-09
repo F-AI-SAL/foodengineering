@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { MoneyService } from "../money/money.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { CreateMenuItemDto, UpdateMenuItemDto } from "./dto/menu-item.dto";
-import { MenuGateway } from "./menu.gateway";
+import { RealtimePublisher, channels } from "../realtime";
 import { PaginationQuery } from "../common/dto/pagination.dto";
 import { buildPaginatedResult, normalizePagination } from "../common/pagination";
 
@@ -11,7 +11,7 @@ import { buildPaginatedResult, normalizePagination } from "../common/pagination"
 export class MenuService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly menuGateway: MenuGateway,
+    private readonly realtime: RealtimePublisher,
     private readonly money: MoneyService
   ) {}
 
@@ -39,7 +39,7 @@ export class MenuService {
         optionsJson: dto.optionsJson ? (dto.optionsJson as Prisma.InputJsonValue) : undefined
       }
     });
-    this.menuGateway.broadcastMenuUpdate({ type: "created", item });
+    await this.realtime.publish(this.prisma, channels.menu, "menu.created", { id: item.id });
     return item;
   }
 
@@ -53,7 +53,7 @@ export class MenuService {
         optionsJson: dto.optionsJson ? (dto.optionsJson as Prisma.InputJsonValue) : undefined
       }
     });
-    this.menuGateway.broadcastMenuUpdate({ type: "updated", item });
+    await this.realtime.publish(this.prisma, channels.menu, "menu.updated", { id: item.id });
     return item;
   }
 
@@ -63,7 +63,7 @@ export class MenuService {
       where: { id },
       data: { image: imageUrl }
     });
-    this.menuGateway.broadcastMenuUpdate({ type: "image", item });
+    await this.realtime.publish(this.prisma, channels.menu, "menu.image", { id: item.id });
     return item;
   }
 

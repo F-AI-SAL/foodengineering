@@ -127,15 +127,6 @@ export class AuthV1Controller {
     return this.authV1.me(req.user.sub, req.user.sid);
   }
 
-  /** Short-lived token for the WebSocket handshake (cookies cannot be sent to the realtime host). */
-  @Post("ws-token")
-  @Authorize("auth:session")
-  @HttpCode(200)
-  wsToken(@Req() req: AuthedRequest) {
-    const { sub, role, email, sid } = req.user;
-    return this.sessions.issueWebSocketToken({ sub, role, email, sid });
-  }
-
   private authenticated(res: Response, issued: IssuedSession) {
     const csrfToken = this.cookies.set(res, {
       access: issued.accessToken,

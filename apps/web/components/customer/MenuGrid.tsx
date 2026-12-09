@@ -9,61 +9,37 @@ import { Button } from "@/components/design-system/Button";
 import { Card } from "@/components/design-system/Card";
 import { EmptyState } from "@/components/design-system/States";
 import { FieldWrapper, Input, Select } from "@/components/design-system/Form";
-import { useWebSocket, type WebSocketMessage } from "@/lib/hooks/useWebSocket";
-
-type MenuUpdatePayload = {
-  type: "created" | "updated" | "image";
-  item: (typeof fallbackMenuItems)[number];
-};
+import { useRealtime } from "@/lib/hooks/useRealtime";
 
 export function MenuGrid() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [items, setItems] = useState(fallbackMenuItems);
 
-  useEffect(() => {
-    let active = true;
-
+  const loadMenu = useCallback((isActive: () => boolean = () => true) => {
     publicFetchList<typeof fallbackMenuItems[number]>("/menu")
       .then((data) => {
-        if (active && data.length) {
+        if (isActive() && data.length) {
           setItems(data);
         }
       })
       .catch(() => {
-        if (active) {
-          setItems(fallbackMenuItems);
+        if (isActive()) {
+          setItems((prev) => prev);
         }
       });
+  }, []);
 
+  useEffect(() => {
+    let active = true;
+    loadMenu(() => active);
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadMenu]);
 
-  const handleMessage = useCallback(
-    (message: WebSocketMessage<MenuUpdatePayload>) => {
-      if (message.event !== "menu.updated") {
-        return;
-      }
-      const { type, item } = message.data;
-      setItems((prev) => {
-        const index = prev.findIndex((entry) => entry.id === item.id);
-        if (type === "created" && index === -1) {
-          return [item, ...prev];
-        }
-        if (index === -1) {
-          return prev;
-        }
-        const next = [...prev];
-        next[index] = { ...next[index], ...item };
-        return next;
-      });
-    },
-    []
-  );
-
-  useWebSocket<MenuUpdatePayload>({ onMessage: handleMessage });
+  // Menu events only say "something changed": re-fetch rather than trusting a pushed copy of the item.
+  useRealtime({ channels: ["menu"], onEvent: () => loadMenu(), onResync: () => loadMenu() });
 
   const categories = useMemo(() => {
     const unique = new Set(items.map((item) => item.category));

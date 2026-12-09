@@ -5,6 +5,8 @@ import { createProxyMiddleware } from "http-proxy-middleware";
 import type { Request, Response } from "express";
 import { AppModule } from "./app.module";
 
+const startedAt = new Date().toISOString();
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
@@ -15,6 +17,23 @@ async function bootstrap() {
     credentials: true
   });
   app.use(helmet());
+
+  // P6: the gateway is deprecated. The web app talks to the API directly and the API serves WebSockets itself.
+  // Every request still arriving here is counted and logged so the "zero traffic for 7 days" retirement check is factual.
+  let deprecatedHits = 0;
+  app.use((req: Request, res: Response, next: () => void) => {
+    if (req.path !== "/health" && !req.path.startsWith("/health/") && req.path !== "/deprecation-stats") {
+      deprecatedHits += 1;
+      res.setHeader("Deprecation", "true");
+      res.setHeader("Link", '<https://github.com/F-AI-SAL/foodengineering/blob/main/docs/runbooks/realtime.md>; rel="deprecation"');
+      if (deprecatedHits === 1 || deprecatedHits % 100 === 0) {
+        // eslint-disable-next-line no-console
+        console.warn(`gateway.deprecated_traffic total=${deprecatedHits} last=${req.method} ${req.path}`);
+      }
+    }
+    next();
+  });
+  app.use("/deprecation-stats", (_req: Request, res: Response) => res.json({ deprecated: true, requestsSinceStart: deprecatedHits, startedAt }));
 
   const upstream = config.get<string>("UPSTREAM_API_URL") ?? "http://localhost:4000";
   const notificationsUrl = config.get<string>("NOTIFICATIONS_URL");

@@ -13,9 +13,9 @@ notifications, realtime) backed by shared TypeScript contracts.
 |------------------|-----------------------|-------|----------------------------------------------------|
 | API              | `apps/api`            | 4000  | All business logic, Prisma ORM, auth, WebSockets   |
 | Web              | `apps/web`            | 3000  | Next.js App Router — customer + admin UI           |
-| Gateway          | `apps/gateway`        | 4010  | Reverse proxy: routes `/api/*` and `/ws/*`         |
+| Gateway          | `apps/gateway`        | 4010  | Deprecated (P6): see docs/runbooks/realtime.md     |
 | Notifications    | `apps/notifications`  | 4020  | Email/WhatsApp delivery queue                      |
-| Realtime         | `apps/realtime`       | 4030  | Chat + order-tracking WebSocket service            |
+| Realtime         | `apps/realtime`       | 4030  | Deprecated (P6): realtime now lives in the API     |
 | Contracts        | `packages/contracts`  | —     | Shared TypeScript types                            |
 
 Each service is an independent npm project (no root workspace yet). The shared

@@ -1,10 +1,6 @@
 import { Module } from "@nestjs/common";
-import { TrackingGateway } from "./tracking.gateway";
+import { TrackingController } from "./tracking.controller";
 import { TrackingService } from "./tracking.service";
-import { AuthModule } from "../auth/auth.module";
 
-@Module({
-  imports: [AuthModule],
-  providers: [TrackingGateway, TrackingService]
-})
+@Module({ controllers: [TrackingController], providers: [TrackingService] })
 export class TrackingModule {}

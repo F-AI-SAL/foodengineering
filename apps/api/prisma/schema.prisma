@@ -756,3 +756,16 @@ model ReconciliationIssue {
 
   @@index([status])
 }
+
+/// Single-use, short-lived credential for opening a realtime (WebSocket) connection. Only the hash is stored.
+model RealtimeTicket {
+  tokenHash String    @id
+  subjectId String?
+  role      String?
+  sessionId String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([expiresAt])
+}

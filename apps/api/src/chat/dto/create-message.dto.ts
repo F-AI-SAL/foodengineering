@@ -1,18 +1,12 @@
-import { IsEnum, IsNotEmpty, IsString } from "class-validator";
-import { UserRole } from "../../common/enums/user-role.enum";
+import { IsNotEmpty, IsString, MaxLength } from "class-validator";
 
+/** Sender identity is taken from the session, never from the body. */
 export class CreateChatMessageDto {
   @IsString()
   threadId!: string;
 
-  @IsEnum(UserRole)
-  senderRole!: UserRole;
-
   @IsString()
   @IsNotEmpty()
-  senderName!: string;
-
-  @IsString()
-  @IsNotEmpty()
+  @MaxLength(2000)
   message!: string;
 }

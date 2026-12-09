@@ -12,9 +12,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 apps/
   api/              NestJS 10 backend (port 4000) — all business logic, Prisma ORM
   web/              Next.js 16 App Router frontend (port 3000) — customer + admin UI
-  gateway/          NestJS reverse-proxy (port 4010) — routes /api/* and /ws/*
+  gateway/          DEPRECATED (P6) NestJS reverse-proxy (port 4010); removed after 7 days of zero traffic
   notifications/    NestJS microservice (port 4020) — email/WhatsApp delivery queue
-  realtime/         NestJS WebSocket service (port 4030) — chat + order tracking
+  realtime/         DEPRECATED (P6) — realtime now lives in apps/api/src/realtime (WebSocket at /ws on the API)
 packages/
   contracts/        Shared TypeScript types (HealthResponse, PagedResponse, etc.)
 ```
@@ -76,8 +76,9 @@ docker compose -f docker-compose.db.yml up -d   # Notifications DB :5433, Realti
 | reservations | Table reservations, approve/decline |
 | riders | Rider profiles, status management |
 | customers | Customer directory |
-| chat | Chat threads + messages, WebSocket gateway |
-| tracking | Real-time order tracking, WebSocket gateway |
+| chat | Chat threads + messages (sender from session, access-checked, pushes via realtime) |
+| tracking | `POST /v1/tracking/updates` (assigned rider/staff), pushes via realtime |
+| realtime | Push-only WebSocket (`/ws`): single-use tickets, per-channel authorization, Postgres LISTEN/NOTIFY fan-out. See docs/runbooks/realtime.md |
 | promotions | Rule-based promotions engine (draft/scheduled/active/paused/expired) |
 | coupons | Coupon CRUD with segment targeting (percent/fixed/free_delivery) |
 | loyalty | Loyalty tiers, points, automated rewards |
@@ -113,7 +114,7 @@ docker compose -f docker-compose.db.yml up -d   # Notifications DB :5433, Realti
 - Web frontend → `apiFetch()` / `publicFetch()` (from `lib/api.ts`) → API or Gateway
 - Admin pages: authenticated via `Authorization: Bearer` header
 - Customer pages: unauthenticated `publicFetch` with fallback mock data (`lib/data.ts`)
-- Real-time: WebSocket hooks (`useWebSocket`, `useTrackingChannel`) connect to gateway
+- Real-time: `useRealtime` / `useTrackingChannel` fetch a ticket from `POST /v1/realtime/tickets`, then connect to `NEXT_PUBLIC_WS_URL` (the API). Push-only; writes use HTTP
 
 ### Notifications Queue
 

@@ -126,13 +126,6 @@ export class SessionService {
     return this.prisma.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
   }
 
-  /** Short-lived access token for the WebSocket handshake, where cookies are not available. */
-  async issueWebSocketToken(payload: { sub: string; role: string; email: string; sid?: string }) {
-    const expiresInSeconds = 120;
-    const token = await this.jwt.signAsync({ ...payload, typ: "access" }, { expiresIn: expiresInSeconds });
-    return { token, expiresInSeconds };
-  }
-
   @Cron(CronExpression.EVERY_DAY_AT_3AM)
   async purgeExpired(): Promise<number> {
     const cutoff = new Date(Date.now() - 7 * DAY_MS);

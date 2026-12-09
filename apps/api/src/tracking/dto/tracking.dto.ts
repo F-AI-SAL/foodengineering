@@ -1,28 +1,12 @@
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
-import { OrderStatus } from "../../common/enums/order-status.enum";
-
-export class TrackingSubscribeDto {
-  @IsString()
-  @IsNotEmpty()
-  orderId!: string;
-}
+import { IsLatitude, IsLongitude, IsUUID } from "class-validator";
 
 export class TrackingUpdateDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsUUID()
   orderId!: string;
 
-  @IsNumber()
+  @IsLatitude()
   lat!: number;
 
-  @IsNumber()
+  @IsLongitude()
   lng!: number;
-
-  @IsOptional()
-  @IsEnum(OrderStatus)
-  status?: OrderStatus;
-
-  @IsOptional()
-  @IsString()
-  riderId?: string;
 }
